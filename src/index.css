@@ -1,15 +1,36 @@
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+    --color-brand: #00bf8f;
+    --color-brand-dark: #00a37a;
+    --color-brand-soft: #e6f9f1;
+    --color-accent: #fae7a8;
+    --color-accent-text: #7b5533;
+    --font-brand: "ADLaM Display", cursive;
+    --font-sans: "Quicksand", system-ui, -apple-system, sans-serif;
+}
 
-:root {
-    line-height: 1.5;
-    font-weight: 400;
+@layer base {
+    body {
+        font-family: var(--font-sans);
+    }
+}
 
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-text-size-adjust: 100%;
+@keyframes maipet-progress {
+    0% {
+        width: 0%;
+        left: 0%;
+    }
+    50% {
+        width: 70%;
+        left: 15%;
+    }
+    100% {
+        width: 0%;
+        left: 100%;
+    }
+}
+
+.animate-maipet-progress {
+    animation: maipet-progress 1.8s infinite ease-in-out;
 }
