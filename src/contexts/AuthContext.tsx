@@ -2,8 +2,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
+export type UserRole = "user" | "admin";
+
 interface AuthContextValue {
     user: User | null;
+    role: UserRole | null;
+    isAdmin: boolean;
     loading: boolean;
     signInWithEmail: (email: string, password: string) => Promise<void>;
     signUpWithEmail: (email: string, password: string, displayName?: string) => Promise<void>;
@@ -20,24 +24,55 @@ function requireAuth() {
     return supabase.auth;
 }
 
+async function fetchUserRole(userId: string): Promise<UserRole> {
+    if (!supabase) return "user";
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (error || !data) return "user";
+    return data.role === "admin" ? "admin" : "user";
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
+    const [role, setRole] = useState<UserRole | null>(null);
     const [loading, setLoading] = useState<boolean>(Boolean(supabase));
 
     useEffect(() => {
         if (!supabase) return;
+        let active = true;
+
+        const syncSession = async (nextUser: User | null) => {
+            if (!nextUser) {
+                if (!active) return;
+                setUser(null);
+                setRole(null);
+                setLoading(false);
+                return;
+            }
+
+            const nextRole = await fetchUserRole(nextUser.id);
+            if (!active) return;
+            setUser(nextUser);
+            setRole(nextRole);
+            setLoading(false);
+        };
 
         supabase.auth.getSession().then(({ data }) => {
-            setUser(data.session?.user ?? null);
-            setLoading(false);
+            void syncSession(data.session?.user ?? null);
         });
 
         const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null);
-            setLoading(false);
+            void syncSession(session?.user ?? null);
         });
 
-        return () => subscription.subscription.unsubscribe();
+        return () => {
+            active = false;
+            subscription.subscription.unsubscribe();
+        };
     }, []);
 
     const signInWithEmail = async (email: string, password: string) => {
@@ -69,7 +104,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return (
         <AuthContext.Provider
-            value={{ user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut }}
+            value={{
+                user,
+                role,
+                isAdmin: role === "admin",
+                loading,
+                signInWithEmail,
+                signUpWithEmail,
+                signInWithGoogle,
+                signOut,
+            }}
         >
             {children}
         </AuthContext.Provider>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MapPin, Tag } from "lucide-react";
+import { formatIDR } from "../constants/masterData";
 import type { Iklan } from "../types/iklan";
 
 interface CardDogProps {
@@ -58,6 +59,10 @@ export default function CardDog({ iklan, onSelect }: CardDogProps) {
 
             <div className="flex flex-1 flex-col p-3">
                 <h3 className="mb-1 truncate text-sm font-bold text-slate-800">{iklan.judul}</h3>
+
+                <p className="mb-1.5 text-sm font-bold text-brand">
+                    {iklan.harga ? formatIDR(iklan.harga) : "Hubungi Penjual"}
+                </p>
 
                 <p className="mb-2 flex items-center gap-1 text-xs text-slate-500">
                     <MapPin

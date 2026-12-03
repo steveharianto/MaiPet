@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Flame, LogOut } from "lucide-react";
+import { Flame, LogOut, Shield } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 
 interface HeaderProps {
@@ -9,7 +9,7 @@ interface HeaderProps {
 
 export default function Header({ onOpenPasang }: HeaderProps) {
     const navigate = useNavigate();
-    const { user, signOut } = useAuth();
+    const { user, isAdmin, signOut } = useAuth();
     const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
@@ -24,6 +24,19 @@ export default function Header({ onOpenPasang }: HeaderProps) {
         "User";
     const avatarUrl =
         (user?.user_metadata?.avatar_url as string | undefined) || "profile-default.png";
+
+    const handlePasangClick = () => {
+        if (!user) {
+            navigate("/login", {
+                state: {
+                    message: "Silakan masuk terlebih dahulu untuk memasang iklan.",
+                    redirectTo: "/?pasang=1",
+                },
+            });
+            return;
+        }
+        onOpenPasang();
+    };
 
     const handleLogout = async () => {
         try {
@@ -47,10 +60,20 @@ export default function Header({ onOpenPasang }: HeaderProps) {
                 </span>
             </Link>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+                {isAdmin && (
+                    <Link
+                        to="/admin"
+                        className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand-dark transition hover:bg-emerald-100 sm:text-sm"
+                    >
+                        <Shield className="h-3.5 w-3.5" />
+                        <span>Admin</span>
+                    </Link>
+                )}
+
                 <button
                     type="button"
-                    onClick={onOpenPasang}
+                    onClick={handlePasangClick}
                     className="flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-sm font-semibold text-accent-text shadow-xs transition hover:-translate-y-0.5 hover:bg-amber-200 sm:px-4"
                 >
                     <span>Pasang Iklan</span>

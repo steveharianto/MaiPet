@@ -1,4 +1,6 @@
 import { HashRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { AdminRoute } from "./components/RouteGuards";
+import Admin from "./pages/Admin";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -27,7 +29,15 @@ export default function App() {
                 <Route path="/Login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/Register" element={<Register />} />
-                {/* TBD: Add /my-ads (seller dashboard) and /admin (listing moderation) routes */}
+                <Route
+                    path="/admin"
+                    element={
+                        <AdminRoute>
+                            <Admin />
+                        </AdminRoute>
+                    }
+                />
+                {/* TBD: Add /my-ads (seller dashboard) route */}
                 <Route path="*" element={<NotFound />} />
             </Routes>
         </Router>

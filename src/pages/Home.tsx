@@ -7,6 +7,7 @@ import Header from "../components/Header";
 import InfoDogModal from "../components/InfoDogModal";
 import LoadingScreen from "../components/LoadingScreen";
 import PasangIklanModal from "../components/PasangIklanModal";
+import { useAuth } from "../contexts/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabase";
 import { fetchActiveIklan } from "../services/iklanService";
 import type { Iklan } from "../types/iklan";
@@ -14,16 +15,22 @@ import type { Iklan } from "../types/iklan";
 export default function Home() {
     const location = useLocation();
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const [iklanList, setIklanList] = useState<Iklan[] | null>(null);
     const [fetchError, setFetchError] = useState<string | null>(null);
     const [showPasang, setShowPasang] = useState(false);
     const [selectedIklan, setSelectedIklan] = useState<Iklan | null>(null);
 
+    const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+
     const selectedBreeds = useMemo(() => {
-        const param = new URLSearchParams(location.search).get("filterType");
+        const param = searchParams.get("filterType");
         return param ? param.split(",").filter(Boolean) : [];
-    }, [location.search]);
+    }, [searchParams]);
+
+    const wantsPasang = searchParams.get("pasang") === "1";
+    const isPasangOpen = Boolean(user) && (showPasang || wantsPasang);
 
     const loadIklan = useCallback(async () => {
         try {
@@ -56,8 +63,25 @@ export default function Home() {
         };
     }, []);
 
+    const closePasang = () => {
+        setShowPasang(false);
+        if (wantsPasang) {
+            const next = new URLSearchParams(location.search);
+            next.delete("pasang");
+            const qs = next.toString();
+            navigate(qs ? `/?${qs}` : "/", { replace: true });
+        }
+    };
+
     const updateBreedFilters = (nextBreeds: string[]) => {
-        navigate(nextBreeds.length > 0 ? `/?filterType=${nextBreeds.join(",")}` : "/");
+        const next = new URLSearchParams(location.search);
+        if (nextBreeds.length > 0) {
+            next.set("filterType", nextBreeds.join(","));
+        } else {
+            next.delete("filterType");
+        }
+        const qs = next.toString();
+        navigate(qs ? `/?${qs}` : "/");
     };
 
     const toggleBreed = (breed: string) => {
@@ -79,7 +103,7 @@ export default function Home() {
 
     return (
         <>
-            <div className={showPasang || selectedIklan ? "pointer-events-none blur-xs" : ""}>
+            <div className={isPasangOpen || selectedIklan ? "pointer-events-none blur-xs" : ""}>
                 <Header onOpenPasang={() => setShowPasang(true)} />
 
                 {/* Hero */}
@@ -174,11 +198,8 @@ export default function Home() {
                 </main>
             </div>
 
-            {showPasang && (
-                <PasangIklanModal
-                    onClose={() => setShowPasang(false)}
-                    onCreated={loadIklan}
-                />
+            {isPasangOpen && (
+                <PasangIklanModal onClose={closePasang} onCreated={loadIklan} />
             )}
 
             {selectedIklan && (

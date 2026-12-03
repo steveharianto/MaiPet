@@ -15,6 +15,10 @@ export type AdRank =
 
 export type IklanStatus = "Pending" | "Active" | "Rejected" | "Expired" | "Sold";
 
+export type PaymentMethod = "QRIS" | "BCA";
+
+export type PaymentStatus = "Unpaid" | "WaitingVerification" | "Verified" | "Rejected";
+
 export interface Iklan {
     id: string;
     user_id?: string | null;
@@ -22,6 +26,7 @@ export interface Iklan {
     jenis: string;
     kontak: string;
     lokasi: string;
+    harga?: number | null;
     microchip: boolean;
     obat_cacing: boolean;
     stambum: boolean;
@@ -31,12 +36,22 @@ export interface Iklan {
     body: string;
     status: IklanStatus;
     gambar: string;
+    payment_method?: PaymentMethod | null;
+    payment_proof_url?: string;
+    payment_status?: PaymentStatus;
+    admin_note?: string;
+    expires_at?: string | null;
     created_at?: string;
-    // TBD: harga?: number;
-    // TBD: expires_at?: string;
 }
 
-export type IklanFormData = Omit<Iklan, "id" | "user_id" | "status" | "created_at">;
+export type IklanFormData = Omit<
+    Iklan,
+    "id" | "user_id" | "status" | "payment_status" | "admin_note" | "expires_at" | "created_at"
+> & {
+    harga: number | null;
+    payment_method: PaymentMethod;
+    payment_proof_url: string;
+};
 
 export interface AdPackage {
     id: Exclude<AdRank, "">;

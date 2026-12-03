@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, CheckCircle2, MapPin, MessageCircle, Phone, Tag } from "lucide-react";
-import { formatWhatsAppNumber } from "../constants/masterData";
+import { formatIDR, formatWhatsAppNumber } from "../constants/masterData";
 import type { Iklan } from "../types/iklan";
 
 interface InfoDogModalProps {
@@ -73,9 +73,14 @@ export default function InfoDogModal({ iklan, onClose }: InfoDogModalProps) {
                         </div>
 
                         <div className="flex flex-col gap-3">
-                            <h1 className="text-2xl leading-tight font-bold text-slate-800">
-                                {iklan.judul}
-                            </h1>
+                            <div>
+                                <h1 className="text-2xl leading-tight font-bold text-slate-800">
+                                    {iklan.judul}
+                                </h1>
+                                <p className="mt-1 text-xl font-bold text-brand">
+                                    {iklan.harga ? formatIDR(iklan.harga) : "Hubungi Penjual"}
+                                </p>
+                            </div>
 
                             {badges.length > 0 && (
                                 <div className="flex flex-wrap gap-1.5">

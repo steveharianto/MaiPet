@@ -1,4 +1,4 @@
-import type { AdPackage } from "../types/iklan";
+import type { AdPackage, AdRank } from "../types/iklan";
 
 export const DOG_BREEDS: readonly string[] = [
     "Akita",
@@ -170,6 +170,10 @@ export const LOADING_MESSAGES: readonly string[] = [
     "Menuangkan makanan anjing...",
     "Mengajak anjing-anjing jalan-jalan...",
 ];
+
+export function getPackageById(rank: AdRank): AdPackage | undefined {
+    return AD_PACKAGES.find((pkg) => pkg.id === rank);
+}
 
 export function formatIDR(amount: number): string {
     return `Rp ${amount.toLocaleString("id-ID")}`;

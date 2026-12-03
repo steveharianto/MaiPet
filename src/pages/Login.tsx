@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Info, Lock, Mail } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+
+interface LoginLocationState {
+    message?: string;
+    redirectTo?: string;
+}
 
 function GoogleIcon() {
     return (
@@ -27,8 +32,11 @@ function GoogleIcon() {
 }
 
 export default function Login() {
+    const location = useLocation();
     const navigate = useNavigate();
     const { signInWithEmail, signInWithGoogle } = useAuth();
+    const routeState = (location.state as LoginLocationState | null) ?? null;
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -46,7 +54,7 @@ export default function Login() {
             setIsLoading(true);
             setError(null);
             await signInWithEmail(email.trim(), password);
-            navigate("/");
+            navigate(routeState?.redirectTo || "/");
         } catch (err) {
             const msg = err instanceof Error ? err.message.toLowerCase() : "";
             if (msg.includes("invalid login credentials")) {
@@ -89,6 +97,13 @@ export default function Login() {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4 px-8 py-6">
+                    {routeState?.message && (
+                        <div className="flex items-start gap-2 rounded-lg border-l-4 border-brand bg-brand-soft px-3.5 py-2.5 text-sm text-brand-dark">
+                            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                            <span>{routeState.message}</span>
+                        </div>
+                    )}
+
                     {error && (
                         <div className="rounded-lg border-l-4 border-rose-500 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
                             {error}
